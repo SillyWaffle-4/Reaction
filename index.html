@@ -113,7 +113,7 @@
 <body>
 
   <div class="main-content">
-    <h1 id="title">CLICK TO START</h1>
+    <h1 id="title">PRESS 'Q' OR CLICK</h1>
     <p id="instruction">WAIT FOR NEON GREEN</p>
   </div>
 
@@ -146,11 +146,10 @@
     let startTime = 0;
     const history = [];
 
-    // Web Audio API Context for zero-delay audio playback
+    // Web Audio API Context
     let audioCtx = null;
 
     function playBeep() {
-      // Create audio context on first interaction if not already created
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
@@ -163,9 +162,8 @@
       const gain = audioCtx.createGain();
 
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime); // Pitch (880 Hz - High A note)
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
 
-      // Sharp, fast volume envelope for instant audio visual alignment
       gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
 
@@ -183,7 +181,7 @@
       switch (state) {
         case 'idle':
           title.textContent = 'READY?';
-          instruction.textContent = 'CLICK ANYWHERE TO START';
+          instruction.textContent = 'PRESS "Q" OR CLICK TO START';
           break;
 
         case 'waiting':
@@ -194,14 +192,14 @@
 
         case 'ready':
           body.classList.add('ready');
-          title.textContent = 'CLICK NOW!';
-          instruction.textContent = 'NOW NOW NOW!';
-          playBeep(); // Trigger audio cue
+          title.textContent = 'GO GO GO!';
+          instruction.textContent = 'PRESS "Q" OR CLICK!';
+          playBeep();
           break;
 
         case 'early':
           title.textContent = 'TOO SOON!';
-          instruction.textContent = 'CLICK TO TRY AGAIN';
+          instruction.textContent = 'PRESS "Q" OR CLICK TO RETRY';
           break;
 
         case 'result':
@@ -220,7 +218,6 @@
     }
 
     function handleInteraction() {
-      // Initialize audio context on initial user click (required by browsers)
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
@@ -235,7 +232,7 @@
         recordScore(reactionTime);
         
         title.textContent = `${reactionTime} MS`;
-        instruction.textContent = 'CLICK TO RETRY';
+        instruction.textContent = 'PRESS "Q" OR CLICK TO RETRY';
         setState('result');
       }
     }
@@ -250,9 +247,19 @@
       avgScoreEl.textContent = `${avg}ms`;
     }
 
+    // Pointer event for mouse/touch
     window.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       handleInteraction();
+    });
+
+    // Keyboard event for 'Q' key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'q' || e.key === 'Q') {
+        if (!e.repeat) { // Ignore held down key triggers
+          handleInteraction();
+        }
+      }
     });
   </script>
 </body>
