@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reaction Time Test</title>
+  <title>Ultra-Fast Reaction Test</title>
   <style>
     :root {
-      --bg-start: #2b2d42;
-      --bg-waiting: #ce4257;
-      --bg-ready: #2a9d8f;
-      --text-color: #ffffff;
-      --card-bg: rgba(255, 255, 255, 0.1);
+      --bg-idle: #0a0a0f;
+      --bg-waiting: #ff003b; /* Pure alert neon red */
+      --bg-ready: #00ff66;   /* Maximum luminance neon green */
+      --text-main: #ffffff;
+      --text-dark: #000000;
+      --card-bg: rgba(0, 0, 0, 0.4);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Impact", "Segoe UI", Roboto, sans-serif;
       user-select: none;
     }
 
@@ -25,48 +26,53 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       min-height: 100vh;
-      background-color: var(--bg-start);
-      color: var(--text-color);
-      transition: background-color 0.2s ease;
+      background-color: var(--bg-idle);
+      color: var(--text-main);
+      transition: background-color 0.05s linear;
       cursor: pointer;
+      padding: 2rem 1rem;
     }
 
-    .container {
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-grow: 1;
       text-align: center;
-      padding: 2rem;
-      max-width: 600px;
-      width: 90%;
-    }
-
-    .icon {
-      font-size: 4rem;
-      margin-bottom: 1rem;
+      width: 100%;
     }
 
     h1 {
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
-      font-weight: 700;
+      font-size: clamp(3.5rem, 12vw, 10rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -2px;
+      line-height: 0.95;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
 
     p {
-      font-size: 1.25rem;
+      font-size: clamp(1.5rem, 4vw, 3rem);
+      margin-top: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 1px;
       opacity: 0.9;
-      line-height: 1.5;
     }
 
-    /* Stats Panel */
     .stats-panel {
-      margin-top: 2rem;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
+      gap: 1.5rem;
       background: var(--card-bg);
-      padding: 1rem;
-      border-radius: 12px;
-      backdrop-filter: blur(5px);
+      padding: 1.25rem 2.5rem;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      width: 100%;
+      max-width: 800px;
     }
 
     .stat-box {
@@ -76,54 +82,58 @@
     }
 
     .stat-label {
-      font-size: 0.85rem;
+      font-size: clamp(0.75rem, 1.5vw, 1.1rem);
       text-transform: uppercase;
-      letter-spacing: 1px;
-      opacity: 0.75;
+      font-weight: 800;
+      letter-spacing: 2px;
+      opacity: 0.8;
     }
 
     .stat-value {
-      font-size: 1.5rem;
-      font-weight: bold;
-      margin-top: 0.25rem;
+      font-size: clamp(1.5rem, 3.5vw, 2.75rem);
+      font-weight: 900;
+      margin-top: 0.2rem;
     }
 
-    /* State modifier classes */
     body.waiting {
       background-color: var(--bg-waiting);
+      color: var(--text-main);
     }
 
     body.ready {
       background-color: var(--bg-ready);
+      color: var(--text-dark);
+    }
+
+    body.ready .stats-panel {
+      border-color: rgba(0, 0, 0, 0.2);
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <div id="icon" class="icon">⚡</div>
-    <h1 id="title">Reaction Time Test</h1>
-    <p id="instruction">Click anywhere to start.</p>
+  <div class="main-content">
+    <h1 id="title">CLICK TO START</h1>
+    <p id="instruction">WAIT FOR NEON GREEN</p>
+  </div>
 
-    <div class="stats-panel">
-      <div class="stat-box">
-        <span class="stat-label">Last</span>
-        <span id="last-score" class="stat-value">-</span>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Best</span>
-        <span id="best-score" class="stat-value">-</span>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Average</span>
-        <span id="avg-score" class="stat-value">-</span>
-      </div>
+  <div class="stats-panel">
+    <div class="stat-box">
+      <span class="stat-label">Last</span>
+      <span id="last-score" class="stat-value">-</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Best</span>
+      <span id="best-score" class="stat-value">-</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Average</span>
+      <span id="avg-score" class="stat-value">-</span>
     </div>
   </div>
 
   <script>
     const body = document.body;
-    const icon = document.getElementById('icon');
     const title = document.getElementById('title');
     const instruction = document.getElementById('instruction');
     
@@ -131,93 +141,116 @@
     const bestScoreEl = document.getElementById('best-score');
     const avgScoreEl = document.getElementById('avg-score');
 
-    // States: 'idle', 'waiting', 'ready', 'result'
     let currentState = 'idle';
     let timeoutId = null;
     let startTime = 0;
-    
-    // History array to calculate average and best score
     const history = [];
+
+    // Web Audio API Context for zero-delay audio playback
+    let audioCtx = null;
+
+    function playBeep() {
+      // Create audio context on first interaction if not already created
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime); // Pitch (880 Hz - High A note)
+
+      // Sharp, fast volume envelope for instant audio visual alignment
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
 
     function setState(state) {
       currentState = state;
-      body.className = ''; // Reset background classes
+      body.className = '';
 
       switch (state) {
         case 'idle':
-          icon.textContent = '⚡';
-          title.textContent = 'Reaction Time Test';
-          instruction.textContent = 'Click anywhere to start.';
+          title.textContent = 'READY?';
+          instruction.textContent = 'CLICK ANYWHERE TO START';
           break;
 
         case 'waiting':
           body.classList.add('waiting');
-          icon.textContent = '✋';
-          title.textContent = 'Wait for green...';
-          instruction.textContent = 'Do not click yet!';
+          title.textContent = 'WAIT...';
+          instruction.textContent = 'STAY FOCUSED';
           break;
 
         case 'ready':
           body.classList.add('ready');
-          icon.textContent = '🟩';
-          title.textContent = 'CLICK!';
-          instruction.textContent = 'Click as fast as you can!';
+          title.textContent = 'CLICK NOW!';
+          instruction.textContent = 'NOW NOW NOW!';
+          playBeep(); // Trigger audio cue
           break;
 
         case 'early':
-          icon.textContent = '⚠️';
-          title.textContent = 'Too Soon!';
-          instruction.textContent = 'You clicked before the screen turned green. Click to try again.';
+          title.textContent = 'TOO SOON!';
+          instruction.textContent = 'CLICK TO TRY AGAIN';
           break;
 
         case 'result':
-          icon.textContent = '🎯';
           break;
       }
     }
 
     function startTest() {
       setState('waiting');
-      
-      // Random delay between 2 and 5 seconds
-      const randomDelay = Math.floor(Math.random() * 3000) + 2000;
+      const randomDelay = Math.floor(Math.random() * 3200) + 1800;
 
       timeoutId = setTimeout(() => {
-        startTime = Date.now();
+        startTime = performance.now();
         setState('ready');
       }, randomDelay);
     }
 
     function handleInteraction() {
+      // Initialize audio context on initial user click (required by browsers)
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
       if (currentState === 'idle' || currentState === 'result' || currentState === 'early') {
         startTest();
       } else if (currentState === 'waiting') {
         clearTimeout(timeoutId);
         setState('early');
       } else if (currentState === 'ready') {
-        const reactionTime = Date.now() - startTime;
+        const reactionTime = Math.round(performance.now() - startTime);
         recordScore(reactionTime);
         
-        title.textContent = `${reactionTime} ms`;
-        instruction.textContent = 'Click anywhere to try again.';
+        title.textContent = `${reactionTime} MS`;
+        instruction.textContent = 'CLICK TO RETRY';
         setState('result');
       }
     }
 
     function recordScore(score) {
       history.push(score);
-      
       const best = Math.min(...history);
       const avg = Math.round(history.reduce((a, b) => a + b, 0) / history.length);
 
-      lastScoreEl.textContent = `${score} ms`;
-      bestScoreEl.textContent = `${best} ms`;
-      avgScoreEl.textContent = `${avg} ms`;
+      lastScoreEl.textContent = `${score}ms`;
+      bestScoreEl.textContent = `${best}ms`;
+      avgScoreEl.textContent = `${avg}ms`;
     }
 
-    // Event Listener for screen click or tap
     window.addEventListener('pointerdown', (e) => {
-      // Prevent triggering when clicking UI text selection
       e.preventDefault();
       handleInteraction();
     });
